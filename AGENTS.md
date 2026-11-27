@@ -37,4 +37,5 @@
 - Pergunte quando a dúvida puder mudar comportamento, escopo ou uma decisão importante. Resolva detalhes pequenos seguindo os padrões existentes.
 - Conduza o trabalho autorizado até concluir a tarefa, incluindo as validações necessárias, sem pedir confirmação a cada etapa.
 - Ao corrigir um problema, procure sua causa e preserve os demais comportamentos.
+- Faça o check de alucinação em tudo o que produzir: confirme que é verdadeiro e correto antes de entregar. Código deve usar sintaxe, funções e APIs que existem na linguagem e na versão do framework do projeto. Scripts (`.sh`, `.ps1` etc.) devem usar comandos e opções que existem no sistema operacional e no shell de destino. Pacotes, bibliotecas, versões, comandos e configurações citados devem existir de fato. Confirme no código, nos manifests, na documentação oficial ou executando a checagem possível (lint, `bash -n`, testes, `--help`). O que não puder ser confirmado deve ser apontado como hipótese, nunca apresentado como fato.
 - Na entrega, explique o resultado, os arquivos alterados e as validações realizadas. Informe claramente qualquer pendência ou limitação.
