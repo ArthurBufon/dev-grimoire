@@ -162,6 +162,7 @@ Queries, Services de negócio e endpoints JSON usam o padrão `sucesso` / `dados
 
 * Sucesso: `{ sucesso: true, dados: {...}, erros: [] }`; leitura de entidade usa objeto/modelo e listagem usa a estrutura de lista e paginação definida pela feature
 * Falha: `{ sucesso: false, dados: [], erros: ['...'] }`; em leituras cuja tela depende de uma estrutura fixa, `dados` pode conter o fallback vazio desse contrato (ex.: `lista` e `paginacao`).
+* Quando uma operação em lote admitir sucesso parcial, preserve no retorno o identificador de cada item que falhou e a causa da falha. Repasses entre camadas devem manter essa associação até quem consome o resultado.
 
 Detalhes de sintaxe e uso por stack ficam em `docs/rules/php.md` e `docs/rules/javascript.md`. Não inventar outro formato de retorno quando esse padrão se aplicar.
 
@@ -258,6 +259,7 @@ analisar código fonte de variações
 
 ## Segurança
 
+* Em sistemas multi-tenant, restrinja leituras e alterações ao tenant autorizado para a operação. Quando houver identificadores internos e externos, use o vínculo definido pelo projeto para localizar o registro no tenant correto.
 * Nunca expor credenciais no código
 * Variáveis sensíveis sempre em `.env`
 * Nunca logar:

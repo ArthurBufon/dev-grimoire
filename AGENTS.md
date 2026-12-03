@@ -13,6 +13,7 @@
 
 ## Limites locais
 
+- Escreva regras e moldes que possam ser usados só com este repositório. Ao extrair uma prática de outro app, descreva a regra em termos genéricos e use exemplos fictícios ou moldes do próprio Grimório. Nomes e caminhos dos apps consumidores ficam na documentação de cada app.
 - `docs/rules/global.md` é a fonte da User Rule global e da skill `dev-grimoire`.
 - `agents/scripts/sync-global-skills.sh` distribui skills e publica `global.md` em `~/.codex/AGENTS.md` e `~/.claude/CLAUDE.md`.
 - Não alterar arquivos em `~/.codex`, `~/.claude` ou `~/.cursor/skills` como substituto da fonte neste repositório.
@@ -24,11 +25,11 @@
 - Guarde os resultados de funções, métodos e construções de objetos em variáveis com nomes claros antes de usá-los como argumentos, valores em arrays ou objetos, ou em estruturas de retorno. Literais e acessos simples a variáveis, propriedades ou índices podem ser usados diretamente. Calcule cada valor no bloco, condição ou callback em que ele é usado para preservar a ordem e o momento da execução.
 - Use português nos nomes de funções, métodos e classes, respeitando as convenções do framework e do módulo.
 - Quando houver commit, escreva a mensagem em português, no formato `{TAREFA}: descrição objetiva`, com a tarefa em maiúsculas e a descrição com substantivos. Exemplo: `ACESSO: ajuste da validação do código`.
-- Antes de criar um arquivo ou mudar a estrutura de um Service, Queries, Controller, Request, Page ou Form, leia o molde do Dev Grimoire e o código mais parecido do mesmo módulo. Só fuja do molde quando o projeto já tiver outro padrão consolidado.
-- Nomeie o arquivo pelo tipo e coloque o contexto na pasta (`Pedido/Finalizacao/Service.php`), sempre com substantivos. As Queries principais têm só `index`, `show`, `store`, `update` e `destroy`; outras ações vão para uma subpasta.
-- Queries, Services de negócio e endpoints JSON retornam `{ sucesso, dados, erros }`. Chamadas HTTP ficam só em `Queries/**`, com `url` e `options` montados antes do `fetch`.
+- Antes de criar um arquivo ou alterar a responsabilidade de uma camada, consulte a implementação mais parecida no próprio módulo. Siga a organização e os contratos existentes.
+- Em sistemas multi-tenant, restrinja leituras e alterações ao tenant autorizado. Ao usar um ID externo, confirme seu vínculo com o registro interno.
+- Em operações em lote que admitem sucesso parcial, preserve o identificador e a causa de cada falha no resultado entregue ao consumidor.
 - Nunca desfaça, sobrescreva ou descarte alterações do desenvolvedor que já estejam no worktree, mesmo fora do escopo. Se atrapalharem a tarefa, pare e pergunte.
-- Antes de entregar, execute `validar-convencoes-diff.sh` do Dev Grimoire e a validação mais específica do projeto. Falha bloqueia a entrega.
+- Antes de entregar, revise o diff e execute as verificações do projeto que cobrem a mudança. Corrija as falhas e informe o que ficou sem validação.
 
 ## Preferências de Trabalho
 

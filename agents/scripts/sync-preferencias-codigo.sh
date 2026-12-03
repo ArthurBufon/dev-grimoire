@@ -10,24 +10,65 @@ fi
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 grimoire="$(cd "${script_dir}/../.." && pwd)"
 molde="${grimoire}/moldes/agents/AGENTS.md"
+regras_stack="${grimoire}/moldes/agents/preferencias-por-stack.md"
+
 extrair_secao() {
   local titulo="$1"
+  local fonte="$2"
   local secao
   secao="$(awk -v titulo="$titulo" '
-    /^##?[[:space:]]/ { copiar = ($0 == titulo) }
+    /^#+[[:space:]]/ { copiar = ($0 == titulo) }
     $0 == titulo { encontrados++ }
     copiar { print }
     END { if (encontrados != 1) exit 1 }
-  ' "$molde")" || return 1
+  ' "$fonte")" || return 1
   if [[ "$secao" != "$titulo"$'\n\n- '* ]]; then
-    printf 'erro: seção ausente ou inválida: %s em %s\n' "$titulo" "$molde" >&2
+    printf 'erro: seção ausente ou inválida: %s em %s\n' "$titulo" "$fonte" >&2
     return 1
   fi
   printf '%s\n' "$secao"
 }
 
-preferencias_codigo="$(extrair_secao '## Preferências de Código')"
-preferencias_trabalho="$(extrair_secao '## Preferências de Trabalho')"
+listar_dependencias() {
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const [arquivo, ...grupos] = process.argv.slice(1);
+      const manifesto = JSON.parse(require("fs").readFileSync(arquivo, "utf8"));
+      for (const grupo of grupos) {
+        for (const nome of Object.keys(manifesto[grupo] || {})) console.log(nome);
+      }
+    ' "$@"
+  elif command -v php >/dev/null 2>&1; then
+    php -r '
+      $manifesto = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+      foreach (array_slice($argv, 2) as $grupo) {
+          foreach (array_keys($manifesto[$grupo] ?? []) as $nome) echo $nome, PHP_EOL;
+      }
+    ' -- "$@"
+  else
+    printf 'erro: a sincronização precisa de Node.js ou PHP para ler %s\n' "$1" >&2
+    return 1
+  fi
+}
+
+preferencias_codigo="$(extrair_secao '## Preferências de Código' "$molde")"
+preferencias_trabalho="$(extrair_secao '## Preferências de Trabalho' "$molde")"
+
+if [[ -f composer.json && -f artisan ]]; then
+  dependencias="$(listar_dependencias composer.json require require-dev)"
+  if grep -Fxq 'laravel/framework' <<< "$dependencias"; then
+    laravel="$(extrair_secao '### Laravel' "$regras_stack")"
+    preferencias_codigo+=$'\n\n'"$laravel"
+  fi
+fi
+
+if [[ -f package.json ]]; then
+  dependencias="$(listar_dependencias package.json dependencies devDependencies peerDependencies optionalDependencies)"
+  if grep -Fxq 'react' <<< "$dependencias"; then
+    react="$(extrair_secao '### React' "$regras_stack")"
+    preferencias_codigo+=$'\n\n'"$react"
+  fi
+fi
 
 sincronizar() (
   local arquivo="$1"

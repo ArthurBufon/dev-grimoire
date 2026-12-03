@@ -63,6 +63,7 @@ Nas operações com transação, verificar `sucesso` no envelope retornado pela 
 - Form Requests: `app/Http/Requests/[Modulo]/[Entidade]/[Acao]Request.php`. EX: StoreRequest.php + UpdateRequest.php (moldes: `moldes/laravel/app/Http/Requests/Web/Admin/Carro/`)
 - URLs: sempre rotas nomeadas com `route()`
 - Controllers chamam Services e View Services; validação HTTP fica nos Form Requests; resposta Inertia/redirect no Controller
+- Reserve o controller principal da entidade para o CRUD. Organize ações específicas em controllers por contexto. Transições do mesmo status compartilham o controller de status de cada interface e passam o destino ao mesmo Service, que concentra as transições permitidas e seus efeitos para todos os pontos de entrada.
 - Nas mutações com Form Request, passar `$request->validated()` ao Service, conforme `store` e `update` do molde; não encaminhar o payload completo com `$request->all()`.
 
 Quando a normalização influencia a validação HTTP, aplicá-la em `prepareForValidation()` antes das regras, mantendo a preparação existente no Service antes de persistir. Exemplo dos moldes `StoreRequest` e `UpdateRequest` de Carro: normalizar a placa antes de verificar sua unicidade, usando o mesmo formato na persistência.
@@ -92,6 +93,8 @@ public function destroy(string|int $id): array
 No molde, `show` sem registro retorna `sucesso: true`, `dados.model: null` e `erros: []`. Falha na consulta retorna `sucesso: false`; cabe ao consumidor tratar a ausência conforme o fluxo da feature.
 
 Caso alguma query específica seja necessária, use uma subpasta de contexto em `app/Queries/[Entidade]/[Contexto]/Queries.php` e mantenha um método REST correspondente. Regras de negócio permanecem no `Service`.
+
+Um filtro que restringe os registros da listagem pertence ao `index` existente. Uma consulta com outra finalidade, como contar os registros pendentes para um painel, recebe uma Query própria.
 
 **Query principal** (`app/Queries/{Entidade}/Queries.php` — um nível; não confundir com subpastas de contexto):
 
@@ -151,6 +154,8 @@ Classe estática em `app/Helpers/Paginacao.php` (PSR-4). Molde: `moldes/laravel/
 - `UPPER_SNAKE_CASE` para constantes
 
 ## Migrations
+
+Ao transformar dados existentes, altere apenas os campos previstos. Valide a transformação em uma base descartável com registros nos formatos atuais e legados. Se houver previsão de retomada ou reexecução, execute a transformação novamente e confira que os registros já processados mantêm o resultado esperado.
 
 Produção (MySQL) limita identificadores a **64 caracteres** — tabela, coluna, índice, unique e FK. O Laravel nomeia sozinho no formato `{tabela}_{colunas}_unique` / `_index` / `_foreign`; tabela ou colunas longas estouram no deploy (`1059 Identifier name is too long`).
 

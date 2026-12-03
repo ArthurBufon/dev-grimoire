@@ -193,8 +193,12 @@ Projetos **não** devem ter `docs/rules/`. Specs de feature sim.
 Todo projeto deve versionar `AGENTS.md` na raiz como fonte de verdade do contexto
 local: objetivo, stack, arquitetura, comandos de validação e limites específicos.
 Inclua também as seções obrigatórias **Preferências de Código** e
-**Preferências de Trabalho**, com o mesmo texto de `{GRIMOIRE}/moldes/agents/AGENTS.md` em todos os projetos. O molde
-é a fonte única. Cada projeto consumidor aplica as duas seções ao próprio arquivo.
+**Preferências de Trabalho**. O texto comum vem de `moldes/agents/AGENTS.md`;
+as preferências de Laravel e React vêm de `moldes/agents/preferencias-por-stack.md`
+e entram apenas quando a stack correspondente estiver presente no projeto.
+Escreva as instruções de cada app por extenso, com exemplos e comandos que
+façam sentido dentro dele. O arquivo versionado deve ser suficiente para
+seguir as regras mesmo em uma máquina que tenha somente o clone do app.
 O Grimório mantém essa fonte sem descobrir, listar ou manter referências a
 repositórios consumidores.
 

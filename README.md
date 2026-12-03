@@ -48,7 +48,7 @@ bash ../dev-grimoire/agents/scripts/inicializar-contexto-agentes.sh
 
 Ajuste o caminho se o clone estiver em outro lugar. Nos arquivos existentes, o script atualiza apenas as seções **Preferências de Código** e **Preferências de Trabalho**. Preencha as informações pedidas no `AGENTS.md` antes de usar o agente. O `CLAUDE.md` importa esse arquivo e guarda apenas instruções exclusivas do Claude.
 
-As seções **Preferências de Código** e **Preferências de Trabalho** têm fonte única no [molde de AGENTS.md](moldes/agents/AGENTS.md). A User Rule orienta o agente a aplicar as versões atuais antes de trabalhar no projeto consumidor. Para fazer a mesma atualização manualmente, execute na raiz do projeto:
+As preferências comuns vêm do [molde de AGENTS.md](moldes/agents/AGENTS.md). O script acrescenta as [preferências por stack](moldes/agents/preferencias-por-stack.md) quando encontra Laravel (`artisan` e dependência `laravel/framework` em `composer.json`) ou React (dependência `react` em `package.json`) na raiz do projeto. Para ler esses manifests, o script usa Node.js ou PHP. O texto completo fica no app e pode ser usado em outra máquina apenas com o arquivo versionado. Para atualizar as preferências manualmente, execute na raiz do projeto:
 
 ```bash
 bash <caminho-do-grimório>/agents/scripts/sync-preferencias-codigo.sh
