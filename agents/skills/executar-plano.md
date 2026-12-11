@@ -182,7 +182,7 @@ o handoff não permanece como documentação do projeto.
 
 **Proibido:** encadear tarefas após revisão do subagent; aprovação por silêncio; checkpoint opcional em tarefa "pequena" ou "já revisada". Revisão do subagent **não substitui** checkpoint do dev.
 
-Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento **e** sem um bullet por arquivo do diff da tarefa (path + o que foi feito), não pedir aprovação.
+Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento **e** sem `Arquivos alterados` no formato abaixo cobrindo todo o diff da tarefa, não pedir aprovação.
 
 ### Template de checkpoint
 
@@ -193,7 +193,12 @@ Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento **e*
 - [o que a tarefa passou a fazer / deixou de fazer — comportamento, não path]
 
 ### Arquivos alterados
-- `[arquivo]` — [o que foi feito neste arquivo]
+
+#### 1. [Contexto onde o fluxo começa]
+- `[arquivo]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
+
+#### 2. [Próximo contexto do fluxo]
+- `[arquivo]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
 
 ### Verificações
 - [comandos e resultado]
@@ -207,7 +212,28 @@ Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento **e*
 Aguardando confirmação explícita do dev para avançar.
 ```
 
-`Arquivos alterados` cobre **todo** o diff da tarefa (criados, editados, removidos). Um bullet por path; o texto diz o que mudou naquele arquivo, não o nome do módulo. Sem agrupamento tipo “backend” ou “forms”.
+### Formato de `Arquivos alterados`
+
+Vale para toda task concluída e para o relatório final, com qualquer quantidade de arquivos. Cobre **todo** o diff (criados, editados, removidos).
+
+* **Seções por contexto.** Agrupar os arquivos pelo assunto de negócio que atendem (ex.: pedido do cliente, itens, frete), com um título por contexto. Não agrupar por camada técnica (“backend”, “forms”, “testes”). Arquivo de apoio (teste, migration, tipo) entra no contexto que sustenta. Se tudo pertence a um único contexto, usar uma única seção.
+* **Ordem do fluxo.** Ordenar as seções, e os arquivos dentro de cada uma, pelo caminho que a ação percorre: onde entra (tela, rota, requisição), por onde passa (validação, regra, cálculo) e onde termina (gravação, retorno, aviso). Contextos sem ligação de fluxo vêm depois, na ordem de dependência.
+* **Explicação por arquivo.** Um bullet por path, em uma ou duas frases: o papel do arquivo no fluxo e o que mudou nele pelo efeito prático (o que passa a aceitar, calcular, gravar ou mostrar). Dizer quando o arquivo foi criado ou removido. Sem código, nomes de variáveis ou detalhes de implementação que não ajudem a entender a mudança.
+
+Exemplo:
+
+```markdown
+#### 1. Pedido do cliente
+- `resources/js/Pages/Pedido/Create.tsx` — tela de novo pedido: passa a enviar o CEP de entrega junto com os itens.
+- `app/Http/Requests/Web/Pedido/StoreRequest.php` — validação do pedido: o CEP passa a ser obrigatório e precisa ter 8 dígitos.
+
+#### 2. Frete
+- `app/Services/Frete/Service.php` — cálculo do frete: arquivo novo; consulta o valor pelo CEP e devolve erro quando a região não é atendida.
+
+#### 3. Gravação do pedido
+- `app/Services/Pedido/Service.php` — salvamento do pedido: soma o frete ao total antes de gravar.
+- `tests/Feature/PedidoTest.php` — testes do salvamento: cobre pedido com frete e região não atendida.
+```
 
 ## Subagents
 
@@ -219,7 +245,7 @@ Aguardando confirmação explícita do dev para avançar.
 * Dúvida bloqueante/importante → parar, status `precisa contexto`; não chutar
 * Proibido: commit, branch, formatadores, escopo extra e apagar/reverter/sobrescrever/neutralizar qualquer diff que o implementador não tenha produzido; o plano não autoriza limpar mudanças paralelas do dev, mesmo no mesmo arquivo ou feitas após uma task concluída
 * Aplicar a hierarquia de aceite da seção **Clareza do código**; entregar código funcional, de qualidade e facilmente compreensível por pessoas, sem complexidade desnecessária
-* Retorno: status (concluído/bloqueado/precisa contexto), um bullet por arquivo (`path` — o que foi feito), testes, riscos — bullets curtos, sem dump de arquivos
+* Retorno: status (concluído/bloqueado/precisa contexto), um bullet por arquivo (`path` — contexto de negócio — o que foi feito), testes, riscos — bullets curtos, sem dump de arquivos
 
 ### Revisor — incluir no prompt
 
@@ -276,7 +302,11 @@ Não afirmar conclusão sem verificar testes, diff final e exclusão dos artefat
 
 ## 📁 Arquivos alterados
 
-- `[arquivo]` — [o que mudou]
+[Mesmo formato de `Arquivos alterados` do checkpoint, cobrindo o diff final completo.]
+
+### 1. [Contexto onde o fluxo começa]
+
+- `[arquivo]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
 
 ## 🧪 Verificações
 
