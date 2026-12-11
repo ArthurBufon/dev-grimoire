@@ -31,6 +31,7 @@ for path in \
   'agents/scripts/sync-preferencias-codigo.sh' \
   'agents/skills/check-slop.md' \
   'agents/skills/executar-plano.md' \
+  'agents/scripts/validar-checkpoint.sh' \
   'agents/scripts/validar-handoff.sh' \
   'agents/scripts/fixtures/handoff-valido.md' \
   'moldes/contratos/carro.md' \
@@ -104,6 +105,28 @@ fi
 
 bash "${repo_root}/agents/scripts/validar-handoff.sh" \
   "${repo_root}/agents/scripts/fixtures/handoff-valido.md" >/dev/null
+
+# O próprio modelo publicado na skill deve passar e voltar com o mesmo Markdown.
+skill_execucao="${repo_root}/agents/skills/executar-plano.md"
+validador_checkpoint="${script_dir}/validar-checkpoint.sh"
+grep -Fq '{GRIMOIRE}/agents/scripts/validar-checkpoint.sh' "$skill_execucao" \
+  || falhar 'executar-plano não exige a validação do checkpoint'
+modelo=$(awk '
+  /^### Template de checkpoint$/ { modelo = 1 }
+  modelo && /^```markdown$/ { copiar = 1; next }
+  copiar && /^```$/ { exit }
+  copiar { print }
+' "$skill_execucao")
+arquivos_modelo=('[arquivo de entrada]' '[arquivo da próxima etapa]')
+checkpoint=$(bash "$validador_checkpoint" <(printf '%s\n' "$modelo") '[nome]' "${arquivos_modelo[@]}")
+[[ "$checkpoint" == "$modelo" ]] || falhar 'a saída do checkpoint diverge do template'
+rotulo='**Contexto sem numeração**'
+if bash "$validador_checkpoint" <(sed "s/^#### 1\..*/$rotulo/" <<< "$modelo") '[nome]' "${arquivos_modelo[@]}" >/dev/null 2>&1; then
+  falhar 'checkpoint aceitou um rótulo em negrito no lugar da etapa numerada'
+fi
+if bash "$validador_checkpoint" <(printf '%s\n' "$modelo") '[nome]' "${arquivos_modelo[@]}" 'omitido.php' >/dev/null 2>&1; then
+  falhar 'checkpoint aceitou a omissão de um arquivo da tarefa'
+fi
 
 convencoes="${repo_root}/agents/scripts/validar-convencoes-diff.sh"
 fixtures="${repo_root}/agents/scripts/fixtures"

@@ -183,8 +183,8 @@ O `progresso.md` guarda, em um só lugar, a explicação de cada task concluída
 [texto do checkpoint desta task]
 ```
 
-* A cada checkpoint, acrescentar ao fim do arquivo o mesmo texto enviado ao dev no **Template de checkpoint**, sem resumir nem reescrever. Só a linha final “Aguardando confirmação explícita do dev para avançar.” fica de fora.
-* Se a task for corrigida depois do checkpoint, substituir a seção dela pelo novo texto enviado ao dev. Não duplicar a task.
+* Escrever o checkpoint uma única vez, em `progresso.md`, seguindo o **Template de checkpoint**. Nas retomadas, cobrir a tarefa inteira, inclusive os arquivos alterados antes da troca de sessão. Se já houver uma seção aprovada, usá-la como exemplo de linguagem e organização.
+* Se a task for corrigida depois do checkpoint, atualizar somente a seção dela e repetir a validação e o envio.
 * Não apagar nem reescrever as seções das tasks anteriores.
 * O arquivo é temporário: é excluído junto com `docs/modelagem/{feature}/` no encerramento.
 
@@ -198,12 +198,22 @@ O `progresso.md` guarda, em um só lugar, a explicação de cada task concluída
 6. Ritual anti-slop no diff.
 7. Executar `bash {GRIMOIRE}/agents/scripts/validar-convencoes-diff.sh` no repositório do app.
 8. Atualizar e validar o handoff automático.
-9. **CHECKPOINT** — enviar ao dev, registrar o mesmo texto em `progresso.md` (seção **Progresso automático**), parar e aguardar aprovação **explícita** do dev.
+9. **CHECKPOINT** — escrever a seção em `progresso.md`, aplicar a conferência abaixo e enviar a saída validada como resposta completa. Aguardar aprovação **explícita** do dev.
 10. Só então próxima tarefa.
 
 **Proibido:** encadear tarefas após revisão do subagent; aprovação por silêncio; checkpoint opcional em tarefa "pequena" ou "já revisada". Revisão do subagent **não substitui** checkpoint do dev.
 
-Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento, sem `Arquivos alterados` no formato abaixo cobrindo todo o diff da tarefa **ou** sem o registro em `progresso.md`, não pedir aprovação.
+### Conferência obrigatória antes de enviar o checkpoint
+
+1. Conferir os arquivos da tarefa pelo estado registrado antes dela, pelas alterações feitas e pelo handoff em caso de retomada. Usar essa lista independente para a validação. Em tarefas com vários repositórios, identificar o repositório nos caminhos que seriam ambíguos.
+2. Ler os títulos numerados de `Arquivos alterados` em sequência. Eles devem contar o caminho da ação para quem usa o sistema. Conferir se cada arquivo está na etapa que sustenta e se a explicação diz seu papel, o que mudou e com qual efeito. Corrigir agrupamentos que apenas separam projetos ou camadas. Manter uma única etapa numerada quando ela explicar todo o fluxo.
+3. Executar o comando abaixo com o nome exato após `## Task concluída — ` e um argumento por arquivo da lista conferida. O comando valida as seções, a numeração e os arquivos, e imprime o Markdown da tarefa. Erro bloqueia o envio até corrigir e validar novamente.
+
+   ```bash
+   bash "{GRIMOIRE}/agents/scripts/validar-checkpoint.sh" "docs/modelagem/{feature}/progresso.md" "Nome da tarefa" "caminho/do/arquivo" "outro/caminho"
+   ```
+
+4. Copiar **literalmente** a saída aprovada como mensagem ao dev, do título ao último bullet de Handoff. Preservar texto, títulos, caminhos, listas e quebras de linha. O pedido de aceite já está em Handoff. Isso vale também para a última tarefa de uma onda e para checkpoints após correção ou troca de sessão.
 
 ### Quem lê as explicações
 
@@ -227,10 +237,10 @@ Teste: alguém que não acompanhou a sessão entende cada bullet lendo uma vez? 
 ### Arquivos alterados
 
 #### 1. [Contexto onde o fluxo começa]
-- `[arquivo]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
+- `[arquivo de entrada]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
 
 #### 2. [Próximo contexto do fluxo]
-- `[arquivo]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
+- `[arquivo da próxima etapa]` — [papel do arquivo no fluxo]: [o que mudou e o efeito prático]
 
 ### Verificações
 - [comandos e resultado]
@@ -239,9 +249,7 @@ Teste: alguém que não acompanhou a sessão entende cada bullet lendo uma vez? 
 - [pontos de atenção]
 
 ### Handoff
-- `docs/modelagem/{feature}/handoff/{feature}.md` — validado
-
-Aguardando confirmação explícita do dev para avançar.
+- `docs/modelagem/{feature}/handoff/{feature}.md` — validado. Aguardando confirmação explícita do dev para avançar.
 ```
 
 ### Formato de `Arquivos alterados`
