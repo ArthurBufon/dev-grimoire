@@ -67,7 +67,8 @@ Hard gate desta skill — **não avance** se:
 * o código novo exigir interpretação, rastreamento indireto ou conhecimento implícito para entender seu fluxo básico;
 * testes, factories ou mocks forem desproporcionais ao código alterado;
 * o subagent propor "melhorias" fora do escopo — rejeite e peça diff mínimo;
-* checkpoint ou relatório repetirem contexto em prosa longa.
+* checkpoint ou relatório repetirem contexto em prosa longa;
+* checkpoint, `progresso.md` ou relatório usarem linguagem difícil para quem não acompanhou a execução (seção **Quem lê as explicações**).
 
 **Por tarefa:** antes do checkpoint com o dev, execute o ritual de saída do fragmento sobre o diff. Slop detectado → devolver ao implementador antes de pedir aprovação.
 
@@ -97,6 +98,7 @@ Executar um plano tarefa por tarefa, delegando para subagents e validando cada e
 * Modelagem (se existir): `docs/modelagem/{feature}/modelagem/{feature}.md`
 * Resumo: `docs/modelagem/{feature}/resumo.md`
 * Handoff (automático): `docs/modelagem/{feature}/handoff/{feature}.md`
+* Progresso (automático): `docs/modelagem/{feature}/progresso.md`
 
 Artefatos em `docs/modelagem/{feature}/` são **temporários** — excluir por completo ao concluir; transferir o permanente para `docs/features/`.
 
@@ -120,6 +122,7 @@ Antes da primeira tarefa:
 3. Registrar o baseline do worktree (`git status` e diffs staged, unstaged e untracked relevantes). Alterações existentes pertencem ao dev e devem ser preservadas; worktree sujo **não** bloqueia a execução.
 4. Criar ou atualizar o handoff automaticamente. Nunca pedir essa ação ao dev.
 5. Registrar tarefas já concluídas.
+6. Criar `progresso.md` se ainda não existir (seção **Progresso automático**). Se já existir, manter as tasks registradas e continuar a partir delas.
 
 Antes de cada tarefa, registrar também um baseline daquela tarefa. Antes de aplicar qualquer correção de subagent e antes de cada checkpoint, comparar o worktree com o baseline inicial e o da tarefa para separar os hunks exigidos pelo plano dos diffs feitos separadamente pelo dev. Nunca reverta, sobrescreva, descarte, neutralize ou exclua os diffs do dev. Se a tarefa tocar o mesmo arquivo, integre somente o trecho necessário e preserve o restante; conflito sem resolução inequívoca → parar e pedir instrução explícita ao dev.
 
@@ -167,6 +170,24 @@ validador. Falha de validação bloqueia o avanço até corrigir o handoff. O
 diretório `docs/modelagem/{feature}/` já é removido no encerramento, portanto
 o handoff não permanece como documentação do projeto.
 
+## Progresso automático
+
+O `progresso.md` guarda, em um só lugar, a explicação de cada task concluída que o dev recebeu na sessão. Ao fim do plano, ele tem todas as tasks explicadas, cada uma com sua seção de arquivos alterados.
+
+```markdown
+# Progresso: {feature}
+
+- Plano: `docs/modelagem/{feature}/plano/{feature}.md`
+
+## Task concluída — [nome]
+[texto do checkpoint desta task]
+```
+
+* A cada checkpoint, acrescentar ao fim do arquivo o mesmo texto enviado ao dev no **Template de checkpoint**, sem resumir nem reescrever. Só a linha final “Aguardando confirmação explícita do dev para avançar.” fica de fora.
+* Se a task for corrigida depois do checkpoint, substituir a seção dela pelo novo texto enviado ao dev. Não duplicar a task.
+* Não apagar nem reescrever as seções das tasks anteriores.
+* O arquivo é temporário: é excluído junto com `docs/modelagem/{feature}/` no encerramento.
+
 ## Ciclo por tarefa
 
 1. Contexto mínimo — aplicar as duas regras de velocidade e tokens; não explorar além do que a tarefa exige.
@@ -177,12 +198,23 @@ o handoff não permanece como documentação do projeto.
 6. Ritual anti-slop no diff.
 7. Executar `bash {GRIMOIRE}/agents/scripts/validar-convencoes-diff.sh` no repositório do app.
 8. Atualizar e validar o handoff automático.
-9. **CHECKPOINT** — parar; aguardar aprovação **explícita** do dev.
+9. **CHECKPOINT** — enviar ao dev, registrar o mesmo texto em `progresso.md` (seção **Progresso automático**), parar e aguardar aprovação **explícita** do dev.
 10. Só então próxima tarefa.
 
 **Proibido:** encadear tarefas após revisão do subagent; aprovação por silêncio; checkpoint opcional em tarefa "pequena" ou "já revisada". Revisão do subagent **não substitui** checkpoint do dev.
 
-Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento **e** sem `Arquivos alterados` no formato abaixo cobrindo todo o diff da tarefa, não pedir aprovação.
+Checkpoint incompleto **bloqueia** o avanço: sem o resumo de comportamento, sem `Arquivos alterados` no formato abaixo cobrindo todo o diff da tarefa **ou** sem o registro em `progresso.md`, não pedir aprovação.
+
+### Quem lê as explicações
+
+A explicação de cada task concluída, o `progresso.md` e o relatório final são lidos por **pessoas**, não por outro agente. A linguagem deve ser simples e fácil de entender:
+
+* Frases curtas, palavras do dia a dia e uma ideia por frase.
+* Contar o que mudou para quem usa o sistema e no fluxo, não como o código foi escrito.
+* Termo técnico só quando for indispensável, explicado em poucas palavras na primeira vez (ex.: “migration, o arquivo que cria a tabela no banco”).
+* Nada de siglas internas, nomes de variáveis ou palavras do processo do agente (hunk, baseline, diff, subagent).
+
+Teste: alguém que não acompanhou a sessão entende cada bullet lendo uma vez? Se não, reescrever antes de enviar.
 
 ### Template de checkpoint
 
@@ -282,7 +314,7 @@ Após todas as tarefas aprovadas:
 5. Se houver erro real, local e recorrente, sugerir no máximo uma `Lição ativa` no relatório. **Nunca** alterar `AGENTS.md` sem aprovação explícita do dev.
 6. Executar a suíte de testes aplicável e revisar o diff completo.
 7. Atualizar e validar o handoff final.
-8. Excluir `docs/modelagem/{feature}/` por completo somente se o diretório contiver apenas os artefatos temporários cobertos pela execução. Se houver diff paralelo do dev nele, preservar e pedir instrução antes de qualquer exclusão.
+8. Excluir `docs/modelagem/{feature}/` por completo, inclusive handoff e `progresso.md`, somente se o diretório contiver apenas os artefatos temporários cobertos pela execução. Se houver diff paralelo do dev nele, preservar e pedir instrução antes de qualquer exclusão.
 9. Entregar o relatório final no formato abaixo. Usar linguagem simples, direta e fácil de entender, sem termos técnicos desnecessários. Em cada item de mudança, explicar claramente **como era antes** e **como é agora**.
 
 Não afirmar conclusão sem verificar testes, diff final e exclusão dos artefatos temporários.
