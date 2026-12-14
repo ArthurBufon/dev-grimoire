@@ -71,6 +71,12 @@ for claude_file in 'CLAUDE.md' 'moldes/agents/CLAUDE.md'; do
   (( linhas <= 50 )) || falhar "${claude_file} excede o limite de 50 linhas (${linhas})"
 done
 
+for molde_agents in 'moldes/agents/AGENTS.md' 'moldes/agents/CLAUDE.md' 'moldes/agents/preferencias-por-stack.md'; do
+  if grep -iqE 'grim(oire|[oó]rio)' "${repo_root}/${molde_agents}"; then
+    falhar "${molde_agents} cita o Grimório; o texto vai para os projetos e não pode depender dele"
+  fi
+done
+
 grep -Fq '{GRIMOIRE}/agents/fragments/gate-anti-slop.md' "${repo_root}/agents/skills/check-slop.md" \
   || falhar 'check-slop não referencia o gate anti-slop'
 

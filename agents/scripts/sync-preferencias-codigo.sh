@@ -130,3 +130,23 @@ sincronizar() (
 )
 
 sincronizar ./AGENTS.md
+
+# Quem clona o app pode não ter o Grimório: os arquivos locais não podem citá-lo.
+recusar_citacao_grimorio() {
+  local arquivo citacoes
+  local encontrou=0
+  for arquivo in AGENTS.md CLAUDE.md; do
+    [[ -f "$arquivo" ]] || continue
+    if citacoes="$(grep -inE 'grim(oire|[oó]rio)' -- "$arquivo")"; then
+      printf 'erro: %s cita o Grimório; escreva a regra por extenso, sem referência a ele:\n%s\n' \
+        "$arquivo" "$citacoes" >&2
+      encontrou=1
+    fi
+  done
+  return "$encontrou"
+}
+
+projeto="$(pwd -P)"
+if [[ "$projeto" != "$(cd "$grimoire" && pwd -P)" ]]; then
+  recusar_citacao_grimorio
+fi

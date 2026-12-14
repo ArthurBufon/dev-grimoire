@@ -67,7 +67,8 @@ Se o usuário aceitar:
 1. Executar `bash {GRIMOIRE}/agents/scripts/inicializar-contexto-agentes.sh` na raiz do projeto.
 2. Inspecionar README, manifests da stack, comandos, docs e módulos relevantes.
 3. Sugerir conteúdo mínimo para `AGENTS.md`, limitado a fatos e decisões locais
-   encontrados no projeto; não inventar regras nem repetir o Dev Grimoire.
+   encontrados no projeto; não inventar regras, não repetir o Dev Grimoire e
+   não citá-lo.
 4. Preencher esse conteúdo somente após confirmação explícita do usuário.
 
 ## 2. O que ler no Dev Grimoire
@@ -201,6 +202,13 @@ façam sentido dentro dele. O arquivo versionado deve ser suficiente para
 seguir as regras mesmo em uma máquina que tenha somente o clone do app.
 O Grimório mantém essa fonte sem descobrir, listar ou manter referências a
 repositórios consumidores.
+
+**Proibido citar o Grimório nos arquivos locais.** `AGENTS.md` e `CLAUDE.md` de
+qualquer projeto não podem mencionar o Dev Grimoire: nome, `{GRIMOIRE}`, caminhos,
+scripts, rules ou moldes dele. Outras pessoas podem clonar o app sem ter o
+Grimório, e uma referência a ele vira instrução impossível de seguir. Escreva a
+regra por extenso, como ela vale no app. A exceção é o próprio repositório do
+Grimório. `sync-preferencias-codigo.sh` falha quando encontra uma citação.
 
 Na inicialização, o script de contexto aplica as duas seções. Em projetos com
 `AGENTS.md` existente, antes de planejar, revisar ou editar, rode
