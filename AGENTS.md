@@ -26,7 +26,10 @@
 - Use português nos nomes de funções, métodos e classes, respeitando as convenções do framework e do módulo.
 - Quando houver commit, escreva a mensagem em português, no formato `{TAREFA}: descrição objetiva`, com a tarefa em maiúsculas e a descrição com substantivos. Exemplo: `ACESSO: ajuste da validação do código`.
 - Antes de criar um arquivo ou alterar a responsabilidade de uma camada, consulte a implementação mais parecida no próprio módulo. Siga a organização e os contratos existentes.
-- Em sistemas multi-tenant, restrinja leituras e alterações ao tenant autorizado. Ao usar um ID externo, confirme seu vínculo com o registro interno.
+- Em sistemas multi-tenant, confirme que o registro pertence à empresa autenticada antes de ler, alterar ou excluir, e responda 404 quando for de outra empresa. Obtenha a empresa da sessão ou do token, nunca de um valor enviado pelo front. Nos registros que pertencem à empresa, aplique o mesmo limite às validações de existência e unicidade. Ao usar um ID externo, confirme seu vínculo com o registro interno. Cubra com teste a tentativa de acesso por outra empresa.
+- Mostre ao usuário e a quem consome a API mensagens simples, sem detalhes técnicos. O texto da exceção, o SQL, o caminho do arquivo e a linha ficam somente no log.
+- Registre no log apenas o necessário para localizar o problema, como o ID do registro e o erro ocorrido. Nunca registre o payload inteiro, senhas, tokens ou dados pessoais.
+- Trate CNPJ como texto, pois ele pode conter letras. Preserve as letras ao normalizar, validar, comparar e salvar; não use funções que mantêm somente os números.
 - Em operações em lote que admitem sucesso parcial, preserve o identificador e a causa de cada falha no resultado entregue ao consumidor.
 - Nunca desfaça, sobrescreva ou descarte alterações do desenvolvedor que já estejam no worktree, mesmo fora do escopo. Se atrapalharem a tarefa, pare e pergunte.
 - Antes de entregar, revise o diff e execute as verificações do projeto que cobrem a mudança. Corrija as falhas e informe o que ficou sem validação.
@@ -37,6 +40,7 @@
 - Antes de alterar, confira o comportamento existente no código e na documentação. Diferencie fatos confirmados de hipóteses.
 - Pergunte quando a dúvida puder mudar comportamento, escopo ou uma decisão importante. Resolva detalhes pequenos seguindo os padrões existentes.
 - Conduza o trabalho autorizado até concluir a tarefa, incluindo as validações necessárias, sem pedir confirmação a cada etapa.
+- Não execute migrations, commits, pushes nem comandos em produção sem pedido explícito. Testes e validações em base descartável continuam permitidos.
 - Ao corrigir um problema, procure sua causa e preserve os demais comportamentos.
 - Faça o check de alucinação em tudo o que produzir: confirme que é verdadeiro e correto antes de entregar. Código deve usar sintaxe, funções e APIs que existem na linguagem e na versão do framework do projeto. Scripts (`.sh`, `.ps1` etc.) devem usar comandos e opções que existem no sistema operacional e no shell de destino. Pacotes, bibliotecas, versões, comandos e configurações citados devem existir de fato. Confirme no código, nos manifests, na documentação oficial ou executando a checagem possível (lint, `bash -n`, testes, `--help`). O que não puder ser confirmado deve ser apontado como hipótese, nunca apresentado como fato.
 - Na entrega, explique o resultado, os arquivos alterados e as validações realizadas. Informe claramente qualquer pendência ou limitação.
