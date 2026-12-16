@@ -193,8 +193,9 @@ Projetos **não** devem ter `docs/rules/`. Specs de feature sim.
 
 Todo projeto deve versionar `AGENTS.md` na raiz como fonte de verdade do contexto
 local: objetivo, stack, arquitetura, comandos de validação e limites específicos.
-Inclua também as seções obrigatórias **Preferências de Código** e
-**Preferências de Trabalho**. O texto comum vem de `moldes/agents/AGENTS.md`;
+Inclua também as seções obrigatórias **Preferências de Código**,
+**Preferências de Trabalho** e **[SEMPRE APLICAR] Como Responder e Produzir
+Conteúdo**. O texto comum vem de `moldes/agents/AGENTS.md`;
 as preferências de Laravel e React vêm de `moldes/agents/preferencias-por-stack.md`
 e entram apenas quando a stack correspondente estiver presente no projeto.
 Escreva as instruções de cada app por extenso, com exemplos e comandos que
@@ -210,7 +211,7 @@ Grimório, e uma referência a ele vira instrução impossível de seguir. Escre
 regra por extenso, como ela vale no app. A exceção é o próprio repositório do
 Grimório. `sync-preferencias-codigo.sh` falha quando encontra uma citação.
 
-Na inicialização, o script de contexto aplica as duas seções. Em projetos com
+Na inicialização, o script de contexto aplica as três seções. Em projetos com
 `AGENTS.md` existente, antes de planejar, revisar ou editar, rode
 `bash {GRIMOIRE}/agents/scripts/sync-preferencias-codigo.sh` a partir da raiz
 do projeto e leia as seções atualizadas. O comando preserva o restante do arquivo.

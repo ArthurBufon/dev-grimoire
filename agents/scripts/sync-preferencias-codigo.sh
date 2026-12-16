@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sincroniza as preferências de código e trabalho na raiz do projeto consumidor.
+# Sincroniza as seções compartilhadas de AGENTS.md (preferências e regras de conteúdo) na raiz do projeto consumidor.
 set -euo pipefail
 
 if (($#)); then
@@ -51,8 +51,13 @@ listar_dependencias() {
   fi
 }
 
-preferencias_codigo="$(extrair_secao '## Preferências de Código' "$molde")"
-preferencias_trabalho="$(extrair_secao '## Preferências de Trabalho' "$molde")"
+titulo_codigo='## Preferências de Código'
+titulo_trabalho='## Preferências de Trabalho'
+titulo_conteudo='## [SEMPRE APLICAR] Como Responder e Produzir Conteúdo'
+
+preferencias_codigo="$(extrair_secao "$titulo_codigo" "$molde")"
+preferencias_trabalho="$(extrair_secao "$titulo_trabalho" "$molde")"
+regras_conteudo="$(extrair_secao "$titulo_conteudo" "$molde")"
 
 if [[ -f composer.json && -f artisan ]]; then
   dependencias="$(listar_dependencias composer.json require require-dev)"
@@ -83,35 +88,37 @@ sincronizar() (
   trap 'rm -f -- "$temporario"' EXIT
   cp -p -- "$arquivo" "$temporario"
 
-  if ! PREFERENCIAS_CODIGO="$preferencias_codigo" PREFERENCIAS_TRABALHO="$preferencias_trabalho" awk '
+  # Seções na ordem do molde; as ausentes entram no fim do arquivo, nessa ordem.
+  if ! TITULOS="${titulo_codigo}"$'\n'"${titulo_trabalho}"$'\n'"${titulo_conteudo}" \
+    SECAO_1="$preferencias_codigo" SECAO_2="$preferencias_trabalho" SECAO_3="$regras_conteudo" awk '
+    function imprimir(texto) {
+      print texto
+      ultima_vazia = (texto == "")
+    }
     BEGIN {
-      codigo = "## Preferências de Código"
-      trabalho = "## Preferências de Trabalho"
-      secoes[codigo] = ENVIRON["PREFERENCIAS_CODIGO"]
-      secoes[trabalho] = ENVIRON["PREFERENCIAS_TRABALHO"]
+      total = split(ENVIRON["TITULOS"], titulos, "\n")
+      for (i = 1; i <= total; i++) secoes[titulos[i]] = ENVIRON["SECAO_" i]
+      ultima_vazia = 1
     }
     /^ ? ? ?(```|~~~)/ { cercado = !cercado }
     !cercado && ($0 in secoes) {
       if (encontrados[$0]++) { duplicada = 1; exit 1 }
-      if (substituindo) print ""
-      print secoes[$0]
+      if (substituindo) imprimir("")
+      imprimir(secoes[$0])
       substituindo = 1
       next
     }
     substituindo && !cercado && /^##?[[:space:]]/ {
-      print ""
+      imprimir("")
       substituindo = 0
     }
-    !substituindo { print }
+    !substituindo { imprimir($0) }
     END {
       if (duplicada) exit 1
-      if (!encontrados[codigo]) {
-        if (NR && $0 != "") print ""
-        print secoes[codigo]
-      }
-      if (!encontrados[trabalho]) {
-        if (NR || !encontrados[codigo]) print ""
-        print secoes[trabalho]
+      for (i = 1; i <= total; i++) {
+        if (encontrados[titulos[i]]) continue
+        if (!ultima_vazia) imprimir("")
+        imprimir(secoes[titulos[i]])
       }
     }
   ' "$arquivo" > "$temporario"; then
@@ -125,7 +132,7 @@ sincronizar() (
       return 1
     fi
     mv -- "$temporario" "$arquivo"
-    printf 'preferências atualizadas: %s\n' "$arquivo"
+    printf 'seções compartilhadas atualizadas: %s\n' "$arquivo"
   fi
 )
 
